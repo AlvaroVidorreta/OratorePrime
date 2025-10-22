@@ -1,37 +1,43 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type PracticeSession } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createSession(session: Omit<PracticeSession, "id">): Promise<PracticeSession>;
+  getSession(id: string): Promise<PracticeSession | undefined>;
+  getAllSessions(): Promise<PracticeSession[]>;
+  deleteAllSessions(): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private sessions: Map<string, PracticeSession>;
 
   constructor() {
-    this.users = new Map();
+    this.sessions = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async createSession(session: Omit<PracticeSession, "id">): Promise<PracticeSession> {
+    const id = randomUUID();
+    const practiceSession: PracticeSession = {
+      ...session,
+      id,
+      createdAt: new Date().toISOString(),
+    };
+    this.sessions.set(id, practiceSession);
+    return practiceSession;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
+  async getSession(id: string): Promise<PracticeSession | undefined> {
+    return this.sessions.get(id);
+  }
+
+  async getAllSessions(): Promise<PracticeSession[]> {
+    return Array.from(this.sessions.values()).sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async deleteAllSessions(): Promise<void> {
+    this.sessions.clear();
   }
 }
 
