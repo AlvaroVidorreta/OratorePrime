@@ -4,3 +4,11 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+
+# Archivos grandes que no deben ser rastreados
+Flutter_sdk.zip
+
+# Directorios de compilación y cache comunes de Flutter/Dart/VS Code
+.vscode/
+.dart_tool/
+build/
