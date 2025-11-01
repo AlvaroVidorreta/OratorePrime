@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "name": "Code Quality Analyzer",
+  "description": "Monitors source code files for changes and provides automated code quality analysis including code smells detection, design pattern suggestions, and best practices recommendations to improve readability, maintainability, and performance.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "client/src/**/*.ts",
+      "client/src/**/*.tsx",
+      "server/**/*.ts",
+      "shared/**/*.ts",
+      "*.ts",
+      "*.tsx"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Analyze the modified TypeScript/React code for potential improvements. Focus on:\n\n1. **Code Smells**: Identify any code smells like long functions, duplicate code, complex conditionals, or inappropriate naming\n2. **Design Patterns**: Suggest applicable design patterns that could improve the code structure\n3. **Best Practices**: Check adherence to TypeScript, React, and Node.js best practices\n4. **Performance**: Identify potential performance optimizations\n5. **Maintainability**: Suggest improvements for code readability and maintainability\n6. **Type Safety**: Ensure proper TypeScript usage and type definitions\n\nConsider the project's tech stack (React 18, Express.js, TypeScript, Tailwind CSS, Drizzle ORM) and provide specific, actionable suggestions while maintaining existing functionality. Format your response with clear sections for each type of improvement found."
+  }
+}

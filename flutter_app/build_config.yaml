@@ -1,0 +1,183 @@
+# Build configuration for different environments
+
+# Development configuration
+development:
+  app_name: "Oratore Dev"
+  bundle_id: "com.oratore.app.dev"
+  api_base_url: "https://generativelanguage.googleapis.com/v1beta"
+  debug_mode: true
+  analytics_enabled: false
+  crash_reporting_enabled: false
+  certificate_validation: false
+  cache_enabled: true
+  log_level: "debug"
+
+# Staging configuration
+staging:
+  app_name: "Oratore Staging"
+  bundle_id: "com.oratore.app.staging"
+  api_base_url: "https://generativelanguage.googleapis.com/v1beta"
+  debug_mode: false
+  analytics_enabled: true
+  crash_reporting_enabled: true
+  certificate_validation: true
+  cache_enabled: true
+  log_level: "info"
+
+# Production configuration
+production:
+  app_name: "Oratore"
+  bundle_id: "com.oratore.app"
+  api_base_url: "https://generativelanguage.googleapis.com/v1beta"
+  debug_mode: false
+  analytics_enabled: true
+  crash_reporting_enabled: true
+  certificate_validation: true
+  cache_enabled: true
+  log_level: "error"
+  obfuscation_enabled: true
+  tree_shaking_enabled: true
+  minification_enabled: true
+
+# Build optimization settings
+optimization:
+  # Code optimization
+  enable_tree_shaking: true
+  enable_minification: true
+  enable_obfuscation: true
+  
+  # Asset optimization
+  compress_images: true
+  optimize_fonts: true
+  remove_unused_assets: true
+  
+  # Performance optimization
+  enable_split_debug_info: true
+  enable_bitcode: true # iOS only
+  enable_proguard: true # Android only
+  
+  # Security optimization
+  strip_debug_symbols: true
+  enable_code_signing: true
+  validate_certificates: true
+
+# Platform-specific settings
+android:
+  min_sdk_version: 21
+  target_sdk_version: 34
+  compile_sdk_version: 34
+  build_tools_version: "34.0.0"
+  
+  # Signing configuration
+  signing:
+    store_file: "android/app/oratore-release-key.jks"
+    store_password_env: "ANDROID_STORE_PASSWORD"
+    key_alias: "oratore-release"
+    key_password_env: "ANDROID_KEY_PASSWORD"
+  
+  # ProGuard configuration
+  proguard:
+    enabled: true
+    config_file: "android/app/proguard-rules.pro"
+    
+  # App bundle configuration
+  bundle:
+    enabled: true
+    language_splits: true
+    density_splits: true
+    abi_splits: true
+
+ios:
+  deployment_target: "12.0"
+  
+  # Signing configuration
+  signing:
+    team_id: "YOUR_TEAM_ID"
+    bundle_id: "com.oratore.app"
+    provisioning_profile: "Oratore Production"
+    certificate: "iPhone Distribution"
+  
+  # Bitcode configuration
+  bitcode:
+    enabled: true
+    
+  # App Store configuration
+  app_store:
+    category: "Education"
+    content_rating: "4+"
+    supports_game_center: false
+
+# Asset configuration
+assets:
+  # Image optimization
+  images:
+    compress: true
+    quality: 85
+    formats: ["webp", "png", "jpg"]
+    
+  # Font optimization
+  fonts:
+    subset: true
+    compress: true
+    
+  # Audio optimization
+  audio:
+    compress: true
+    bitrate: 128
+    format: "aac"
+
+# Analytics and monitoring
+monitoring:
+  # Crash reporting
+  crashlytics:
+    enabled: true
+    upload_symbols: true
+    
+  # Performance monitoring
+  performance:
+    enabled: true
+    trace_sampling_rate: 0.1
+    
+  # Analytics
+  analytics:
+    enabled: true
+    anonymize_ip: true
+    respect_do_not_track: true
+
+# Security configuration
+security:
+  # Certificate pinning
+  certificate_pinning:
+    enabled: true
+    certificates:
+      - "generativelanguage.googleapis.com"
+  
+  # Network security
+  network:
+    allow_http: false
+    require_certificate_transparency: true
+    
+  # Data protection
+  data_protection:
+    encrypt_local_data: true
+    secure_preferences: true
+    biometric_authentication: false
+
+# Feature flags
+features:
+  # Core features
+  audio_recording: true
+  ai_analysis: true
+  session_history: true
+  progress_tracking: true
+  
+  # Optional features
+  cloud_sync: false
+  social_sharing: false
+  premium_features: false
+  offline_mode: true
+  
+  # Experimental features
+  voice_cloning: false
+  real_time_feedback: false
+  multi_language_support: false

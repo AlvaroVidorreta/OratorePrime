@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App name and metadata -->
+    <string name="app_name">Oratore</string>
+    <string name="app_description">Voice training and AI-powered feedback for speaking skills</string>
+    
+    <!-- Permission descriptions -->
+    <string name="microphone_permission_title">Microphone Access Required</string>
+    <string name="microphone_permission_message">Oratore needs access to your microphone to record your voice for practice sessions and AI-powered feedback.</string>
+    
+    <!-- Error messages -->
+    <string name="recording_error">Unable to start recording. Please check microphone permissions.</string>
+    <string name="network_error">Network connection required for AI analysis.</string>
+</resources>
