@@ -32,6 +32,8 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
+    host: "0.0.0.0", // Allow external connections
+    port: parseInt(process.env.PORT || "5173", 10), // Use environment port or default
     fs: {
       strict: true,
       deny: ["**/.*"],

@@ -24,8 +24,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           validatedData.mode,
           validatedData.topic
         ),
-        Promise.resolve(detectFillerWords(transcript)),
-        Promise.resolve(analyzePauses(transcript)),
+        detectFillerWords(transcript),
+        analyzePauses(transcript),
       ]);
 
       const feedback = {
@@ -49,11 +49,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         transcript,
         feedback,
       });
-    } catch (error: any) {
+    } catch (error) {
       console.error("Practice analysis error:", error);
-      res.status(500).json({
-        error: error.message || "Failed to analyze practice session",
-      });
+      const message = error instanceof Error ? error.message : "Failed to analyze practice session";
+      res.status(500).json({ error: message });
     }
   });
 
@@ -61,11 +60,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const sessions = await storage.getAllSessions();
       res.json(sessions);
-    } catch (error: any) {
+    } catch (error) {
       console.error("Get sessions error:", error);
-      res.status(500).json({
-        error: "Failed to retrieve sessions",
-      });
+      const message = error instanceof Error ? error.message : "Failed to retrieve sessions";
+      res.status(500).json({ error: message });
     }
   });
 
@@ -76,11 +74,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Session not found" });
       }
       res.json(session);
-    } catch (error: any) {
+    } catch (error) {
       console.error("Get session error:", error);
-      res.status(500).json({
-        error: "Failed to retrieve session",
-      });
+      const message = error instanceof Error ? error.message : "Failed to retrieve session";
+      res.status(500).json({ error: message });
     }
   });
 
@@ -88,11 +85,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       await storage.deleteAllSessions();
       res.json({ success: true });
-    } catch (error: any) {
+    } catch (error) {
       console.error("Delete sessions error:", error);
-      res.status(500).json({
-        error: "Failed to delete sessions",
-      });
+      const message = error instanceof Error ? error.message : "Failed to delete sessions";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // New endpoints for Flutter app
+  app.get("/api/practice/stats", async (req, res) => {
+    try {
+      const stats = await storage.getSessionStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Get stats error:", error);
+      const message = error instanceof Error ? error.message : "Failed to retrieve stats";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.get("/api/practice/sessions/range", async (req, res) => {
+    try {
+      const { startDate, endDate } = req.query;
+      
+      if (!startDate || !endDate) {
+        return res.status(400).json({ error: "startDate and endDate are required" });
+      }
+
+      const sessions = await storage.getSessionsByDateRange(
+        startDate as string, 
+        endDate as string
+      );
+      res.json(sessions);
+    } catch (error) {
+      console.error("Get sessions by range error:", error);
+      const message = error instanceof Error ? error.message : "Failed to retrieve sessions";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.delete("/api/practice/sessions/:id", async (req, res) => {
+    try {
+      const session = await storage.getSession(req.params.id);
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+      
+      // Note: Individual session deletion would need to be implemented in storage
+      res.json({ success: true, message: "Session deletion not yet implemented" });
+    } catch (error) {
+      console.error("Delete session error:", error);
+      const message = error instanceof Error ? error.message : "Failed to delete session";
+      res.status(500).json({ error: message });
     }
   });
 

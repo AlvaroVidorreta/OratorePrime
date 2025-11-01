@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { configureApiForMobile } from "./api-config";
 
 const app = express();
 
@@ -9,12 +10,27 @@ declare module 'http' {
     rawBody: unknown
   }
 }
+// Configure API for mobile app compatibility
+configureApiForMobile(app, {
+  enableCors: true,
+  corsOrigins: [
+    'http://localhost:3000',
+    'http://localhost:5173',
+    'capacitor://localhost',
+    'ionic://localhost',
+    'http://localhost',
+    'https://localhost'
+  ],
+  apiPrefix: '/api',
+});
+
 app.use(express.json({
+  limit: '50mb', // Increase limit for audio data
   verify: (req, _res, buf) => {
     req.rawBody = buf;
   }
 }));
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: false, limit: '50mb' }));
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -54,7 +70,7 @@ app.use((req, res, next) => {
     const message = err.message || "Internal Server Error";
 
     res.status(status).json({ message });
-    throw err;
+    console.error('Server error:', err);
   });
 
   // importantly only setup vite in development and after

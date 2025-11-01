@@ -10,12 +10,24 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
 export async function transcribeAudio(audioBase64: string): Promise<string> {
   try {
+    // Validate API key
+    if (!process.env.GEMINI_API_KEY) {
+      throw new Error("GEMINI_API_KEY environment variable is required");
+    }
+
     const audioData = audioBase64.includes(",") 
       ? audioBase64.split(",")[1] 
       : audioBase64;
 
     if (!audioData) {
       throw new Error("Invalid audio data format");
+    }
+
+    // Validate base64 format
+    try {
+      Buffer.from(audioData, 'base64');
+    } catch {
+      throw new Error("Invalid base64 audio data");
     }
 
     const contents = [
@@ -31,18 +43,28 @@ export async function transcribeAudio(audioBase64: string): Promise<string> {
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: contents,
+      config: {
+        temperature: 0.1, // Lower temperature for more consistent transcription
+        maxOutputTokens: 1000,
+      },
     });
 
-    const transcript = response.text || "";
+    const transcript = response.text?.trim() || "";
     
-    if (transcript.trim() === "NO_SPEECH" || transcript.trim().length === 0) {
+    if (transcript === "NO_SPEECH" || transcript.length === 0) {
       throw new Error("No speech detected in audio");
+    }
+
+    // Basic validation of Spanish text
+    if (transcript.length < 5) {
+      throw new Error("Transcription too short, please speak more clearly");
     }
 
     return transcript;
   } catch (error: any) {
     console.error("Transcription error:", error);
-    if (error.message === "No speech detected in audio") {
+    if (error.message === "No speech detected in audio" || 
+        error.message === "Transcription too short, please speak more clearly") {
       throw error;
     }
     throw new Error("Failed to transcribe audio: " + (error.message || "Unknown error"));

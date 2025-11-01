@@ -39,6 +39,11 @@ export default function Practice() {
 
   const analyzeMutation = useMutation({
     mutationFn: async (audioData: string) => {
+      // Validate audio data before sending
+      if (!audioData || audioData.length < 1000) {
+        throw new Error("Audio data is too short or invalid");
+      }
+
       return await apiRequest("POST", "/api/practice/analyze", {
         ...config,
         audioData,
@@ -46,12 +51,25 @@ export default function Practice() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/practice/sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/practice/stats"] });
       setLocation(`/results/${data.id}`);
     },
     onError: (error: any) => {
+      console.error("Analysis error:", error);
+      
+      let errorMessage = "No se pudo procesar tu grabación. Inténtalo de nuevo.";
+      
+      if (error.message?.includes("No speech detected")) {
+        errorMessage = "No se detectó voz en la grabación. Asegúrate de hablar claramente.";
+      } else if (error.message?.includes("too short")) {
+        errorMessage = "La grabación es muy corta. Habla por más tiempo.";
+      } else if (error.message?.includes("GEMINI_API_KEY")) {
+        errorMessage = "Error de configuración del servidor. Contacta al administrador.";
+      }
+
       toast({
         title: "Error al analizar",
-        description: error.message || "No se pudo procesar tu grabación. Inténtalo de nuevo.",
+        description: errorMessage,
         variant: "destructive",
       });
     },
